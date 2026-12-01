@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 using UnityEditor.Build.Content;
+using System.Security.Cryptography;
 
 public class SpawnManager : MonoBehaviour
 {
@@ -10,10 +11,9 @@ public class SpawnManager : MonoBehaviour
     public static SpawnManager Instance;
 
     [Header("Spawn Positions")]
-    [SerializeField] private float _minXSpawn = 5;
-    [SerializeField] private float _maxXSpawn = 5;
-    [SerializeField] private float _minYSpawn = 5;
-    [SerializeField] private float _maxYSpawn = 5;
+    [SerializeField] private float _padding = 50f;
+    private float _mitadX;
+    private float _mitadY;
     private PositionGeneration _enemySpawnPoint;
 
     [Header("Prefabs")]
@@ -25,6 +25,9 @@ public class SpawnManager : MonoBehaviour
     private int _easyEnemiesQuantity = 10;
     private int _mediumEnemiesQuantity = 5;
     private int _difficultEnemiesQuantity = 2;
+
+    [Header("Canvas")]
+    [SerializeField] private RectTransform _canvas;
 
     private List<GameObject> _enemies = new List<GameObject>();
 
@@ -39,66 +42,40 @@ public class SpawnManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         for (int i = 0; i < _easyEnemiesQuantity; i++) 
         {
-            GameObject enemy = Instantiate(_easyEnemyPrefab);
+            GameObject enemy = Instantiate(_easyEnemyPrefab, _canvas);
             enemy.SetActive(false);
             _enemies.Add(enemy); 
         }
         for (int i = 0; i < _mediumEnemiesQuantity; i++) 
         {
-            GameObject enemy = Instantiate(_mediumEnemyPrefab);
+            GameObject enemy = Instantiate(_mediumEnemyPrefab, _canvas);
             enemy.SetActive(false);
             _enemies.Add(enemy); 
         }
         for (int i = 0; i < _difficultEnemiesQuantity; i++) 
         {
-            GameObject enemy = Instantiate(_difficultEnemyPrefab);
+            GameObject enemy = Instantiate(_difficultEnemyPrefab, _canvas);
             enemy.SetActive(false);
             _enemies.Add(enemy); 
         }
 
-        _enemySpawnPoint = new PositionGeneration(_minXSpawn, _maxXSpawn, _minYSpawn, _maxYSpawn);
+        _mitadX = (_canvas.rect.width / 2) - _padding;
+        _mitadY = (_canvas.rect.height / 2) - _padding;
+
+        _enemySpawnPoint = new PositionGeneration(_mitadY, -_mitadY, _mitadX, -_mitadX);
     }
 
-    private void Start()
+    public void SpawnEnemy()
     {
-        SpawnEnemy();
-    }
-
-    private void OnEnable()
-    {
-        EventsBus.OnClickerInactive += SpawnEnemy;
-    }
-
-    private void OnDisable()
-    {
-        EventsBus.OnClickerInactive -= SpawnEnemy;
-    }
-
-    private void SpawnEnemy()
-    {
-        if(GameManager.Instance.Health > 0 && _canSpawn)
+        if(GameManager.Instance.Health > 0)
         {
+            int index = Random.Range(0, _enemies.Count - 1);
+            if (_enemies[index].activeInHierarchy) return; 
             Vector2 position = _enemySpawnPoint.GetPosition();
-            for(int i = 0; i < _enemies.Count; i++)
-            { 
-                int index = Random.Range(0, _enemies.Count - 1);
-                if(_enemies[index].activeInHierarchy) { continue; }
-                else
-                {
-                    _enemies[index].SetActive(true);
-                    _enemies[index].transform.position = position;
-                    Clicker enemyClicker = _enemies[index].GetComponent<Clicker>();
-                    _canSpawn = false;
-                    StartCoroutine(WaitToSpawn(enemyClicker.waitTime));
-                }
-            }
+            _enemies[index].SetActive(true);
+            RectTransform rectTransform = _enemies[index].GetComponent<RectTransform>();
+            rectTransform.anchoredPosition = position;
+            Clicker enemyClicker = _enemies[index].GetComponent<Clicker>();
         }
-    }
-
-    private IEnumerator WaitToSpawn(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        _canSpawn = true;
-        SpawnEnemy();
     }
 }

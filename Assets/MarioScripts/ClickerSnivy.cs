@@ -2,15 +2,8 @@ using UnityEngine;
 
 public class ClickerSnivy : Clicker
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected override void Movement()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        this.transform.Translate(Vector3.down * Time.deltaTime * _speed);
     }
 }
