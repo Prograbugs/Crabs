@@ -1,19 +1,34 @@
+using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.UI;
 
 public abstract class Clicker : MonoBehaviour
 {
-    [SerializeField] ClickerSO _clicker;
-
-    [SerializeField] internal float _waitTime;
-    private float _timer;
-
-    [SerializeField] protected float _speed = 5;
-
+    [Header("Components")]
+    protected RectTransform _rectTransform;
     [SerializeField] private Button _button;
+
+    [Header("References")]
+    [SerializeField] private float _padding = 250;
+    private RectTransform _canvasParent;
+
+    [Header("ScriptableObject")]
+    [SerializeField] protected ClickerSO _clicker;
+
+    [Header("Controllers")]
+    private float _timer;
+    protected float _xLimit;
+    protected float _yLimit;
+    [SerializeField] internal float _waitTime;
 
     private void Awake()
     {
+        _rectTransform = GetComponent<RectTransform>();
+        _canvasParent = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+
+        _xLimit = _canvasParent.rect.width / 2 - _padding;
+        _yLimit = _canvasParent.rect.height / 2 - _padding;
+
         Image buttonImage = GetComponent<Image>();
         buttonImage.sprite = _clicker.Sprite;
         _button.image = buttonImage;
@@ -34,6 +49,8 @@ public abstract class Clicker : MonoBehaviour
     {
         _timer += Time.deltaTime;
         if(_timer >= _clicker.TimeToDespawn) { NotClicked(); }
+
+        Movement();
     }
 
     private void NotClicked()
@@ -52,6 +69,5 @@ public abstract class Clicker : MonoBehaviour
 
     protected virtual void Movement()
     {
-
     }
 }

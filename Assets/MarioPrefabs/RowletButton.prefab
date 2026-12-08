@@ -29,7 +29,7 @@ RectTransform:
   m_GameObject: {fileID: 3092013646048883540}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 4.6405, z: 1}
+  m_LocalScale: {x: 0.3, y: 1.7, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -133,6 +133,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68201e76ca6da1c4db09da7b76ac4cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClickerRowlet
-  _clicker: {fileID: 11400000, guid: 80641baedf79a4a408f554bbe5fee26c, type: 2}
-  _timerToDespawn: 0
   _button: {fileID: 6161626488830750975}
+  _clicker: {fileID: 11400000, guid: 80641baedf79a4a408f554bbe5fee26c, type: 2}
+  _waitTime: 0
+  _speed: 5

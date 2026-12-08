@@ -29,7 +29,7 @@ RectTransform:
   m_GameObject: {fileID: 5679846895832358964}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1875, y: 4.3156652, z: 1}
+  m_LocalScale: {x: 0.46538126, y: 1.6145426, z: 0.3919}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -133,6 +133,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 746a292461c3f6744a357c615ee0d6e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClickerBulbasaur
-  _clicker: {fileID: 11400000, guid: 0009555adb2c50540b5b44a80b912f4e, type: 2}
-  _timerToDespawn: 0
   _button: {fileID: 3147456893392355163}
+  _clicker: {fileID: 11400000, guid: 0009555adb2c50540b5b44a80b912f4e, type: 2}
+  _waitTime: 0
+  _speed: 5
