@@ -16,3 +16,4 @@ MonoBehaviour:
   _points: 3
   _lifeReduction: 2
   _timeToDespawn: 5
+  _speed: 125
