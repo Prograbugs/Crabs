@@ -9,7 +9,7 @@ public abstract class Clicker : MonoBehaviour
     [SerializeField] private Button _button;
 
     [Header("References")]
-    [SerializeField] private float _padding = 250;
+    [SerializeField] private float _padding = 0;
     private RectTransform _canvasParent;
 
     [Header("ScriptableObject")]
@@ -26,8 +26,8 @@ public abstract class Clicker : MonoBehaviour
         _rectTransform = GetComponent<RectTransform>();
         _canvasParent = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
 
-        _xLimit = _canvasParent.rect.width / 2 - _padding;
-        _yLimit = _canvasParent.rect.height / 2 - _padding;
+        _xLimit = (_canvasParent.rect.width / 2) - _padding;
+        _yLimit = (_canvasParent.rect.height / 2) - _padding;
 
         Image buttonImage = GetComponent<Image>();
         buttonImage.sprite = _clicker.Sprite;
