@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Collections;
 using UnityEditor.Build.Content;
 using System.Security.Cryptography;
+using UnityEngine.UIElements;
+using System.Linq;
 
 public class SpawnManager : MonoBehaviour
 {
@@ -21,42 +23,56 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] private GameObject _mediumEnemyPrefab;
     [SerializeField] private GameObject _difficultEnemyPrefab;
 
-    [Header("Enemy To Spawn")]
-    private int _easyEnemiesQuantity = 10;
-    private int _mediumEnemiesQuantity = 5;
-    private int _difficultEnemiesQuantity = 2;
-
     [Header("Canvas")]
     [SerializeField] private RectTransform _canvas;
 
+    [Header("Lists")]
     private List<GameObject> _enemies = new List<GameObject>();
+    private List<GameObject> _enemiesToCreate = new List<GameObject>();
 
     [Header("References")]
-    private bool _canSpawn = true;
+    private bool _isPlayerAlive = true;
 
     private void Awake()
     {
         if (Instance == null) { Instance = this; }
         else { Destroy(gameObject); }
 
-        DontDestroyOnLoad(gameObject);
-        for (int i = 0; i < _easyEnemiesQuantity; i++) 
+        //for (int i = 0; i < _easyEnemiesQuantity; i++)
+        //{
+        //    GameObject enemy = Instantiate(_easyEnemyPrefab, _canvas);
+        //    enemy.SetActive(false);
+        //    _enemies.Add(enemy);
+        //}
+        //for (int i = 0; i < _mediumEnemiesQuantity; i++)
+        //{
+        //    GameObject enemy = Instantiate(_mediumEnemyPrefab, _canvas);
+        //    enemy.SetActive(false);
+        //    _enemies.Add(enemy);
+        //}
+        //for (int i = 0; i < _difficultEnemiesQuantity; i++)
+        //{
+        //    GameObject enemy = Instantiate(_difficultEnemyPrefab, _canvas);
+        //    enemy.SetActive(false);
+        //    _enemies.Add(enemy);
+        //}
+
+        if (PlayerInfo.EasyEnemy == true) { _enemiesToCreate.Add(_easyEnemyPrefab); }
+        if (PlayerInfo.MediumEnemy == true) { _enemiesToCreate.Add(_mediumEnemyPrefab); }
+        if (PlayerInfo.HardEnemy == true) { _enemiesToCreate.Add(_difficultEnemyPrefab); }
+
+        foreach (GameObject enemyToCreate in _enemiesToCreate)
         {
-            GameObject enemy = Instantiate(_easyEnemyPrefab, _canvas);
-            enemy.SetActive(false);
-            _enemies.Add(enemy); 
-        }
-        for (int i = 0; i < _mediumEnemiesQuantity; i++) 
-        {
-            GameObject enemy = Instantiate(_mediumEnemyPrefab, _canvas);
-            enemy.SetActive(false);
-            _enemies.Add(enemy); 
-        }
-        for (int i = 0; i < _difficultEnemiesQuantity; i++) 
-        {
-            GameObject enemy = Instantiate(_difficultEnemyPrefab, _canvas);
-            enemy.SetActive(false);
-            _enemies.Add(enemy); 
+            Clicker clicker = GetComponent<Clicker>();
+            if(clicker != null)
+            {
+                for (int i = 0; i < clicker._clicker._quantityToSpawn; i++)
+                {
+                    GameObject enemy = Instantiate(enemyToCreate, _canvas);
+                    enemy.SetActive(false);
+                    _enemies.Add(enemy);
+                }
+            }
         }
 
         _mitadX = (_canvas.rect.width / 2) - _padding;
@@ -65,9 +81,19 @@ public class SpawnManager : MonoBehaviour
         _enemySpawnPoint = new PositionGeneration(_mitadY, -_mitadY, _mitadX, -_mitadX);
     }
 
+    private void OnEnable()
+    {
+        EventsBus.OnPlayerDeath += PlayerDeath;
+    }
+
+    private void OnDisable()
+    {
+        EventsBus.OnPlayerDeath -= PlayerDeath;
+    }
+
     public void SpawnEnemy()
     {
-        if(GameManager.Instance.Health > 0)
+        if (_isPlayerAlive)
         {
             int index = Random.Range(0, _enemies.Count - 1);
             if (_enemies[index].activeInHierarchy) return; 
@@ -76,6 +102,15 @@ public class SpawnManager : MonoBehaviour
             RectTransform rectTransform = _enemies[index].GetComponent<RectTransform>();
             rectTransform.anchoredPosition = position;
             Clicker enemyClicker = _enemies[index].GetComponent<Clicker>();
+        }
+    }
+
+    private void PlayerDeath()
+    {
+        _isPlayerAlive = false;
+        for (int i = 0; i < _enemies.Count; i ++)
+        {
+            if (_enemies[i].activeInHierarchy) { _enemies[i].SetActive(false); }
         }
     }
 }

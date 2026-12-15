@@ -15,5 +15,6 @@ MonoBehaviour:
   _sprite: {fileID: -4938946576939203426, guid: ee6774bd65638fa4eb5d28104bf874e6, type: 3}
   _points: 1
   _lifeReduction: 1
+  _quantityToSpawn: 10
   _timeToDespawn: 7
   _speed: 100

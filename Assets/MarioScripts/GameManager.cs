@@ -4,18 +4,31 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    [SerializeField] private int _maxHealth = 15;
-    public int Health { get; private set; } = 10;
+    public int MaxHealth { get; private set; }
+    private int _health;
 
     private void Awake()
     {
-        Instance = this;
+        if(Instance == null) { Instance = this; }
+        else { Destroy(this.gameObject); }
+    }
+
+    private void OnEnable()
+    {
+        EventsBus.OnReceiveDamage += ReduceHealth;
+    }
+
+    private void OnDisable()
+    {
+        EventsBus.OnReceiveDamage -= ReduceHealth;
     }
 
     public void ReduceHealth(int lifeReduction)
     {
-        Health -= lifeReduction;
-        Health = Mathf.Clamp(Health, 0, _maxHealth);
-        Debug.Log(Health);
+        _health -= lifeReduction;
+        _health = Mathf.Clamp(_health, 0, MaxHealth);
+        Debug.Log(_health);
+
+        if (_health <= 0) { EventsBus.PlayerDeath(); }
     }
 }
