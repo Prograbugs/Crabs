@@ -9,6 +9,7 @@ public abstract class Clicker : MonoBehaviour
     [SerializeField] private Button _button;
 
     [Header("References")]
+    public int QuantityToSpawn {  get; private set; }
     [SerializeField] private float _padding = 0;
     private RectTransform _canvasParent;
 
@@ -29,9 +30,12 @@ public abstract class Clicker : MonoBehaviour
         _xLimit = (_canvasParent.rect.width / 2) - _padding;
         _yLimit = (_canvasParent.rect.height / 2) - _padding;
 
-        Image buttonImage = GetComponent<Image>();
-        buttonImage.sprite = _clicker.Sprite;
-        _button.image = buttonImage;
+        if( _clicker != null )
+        {
+            Image buttonImage = GetComponent<Image>();
+            buttonImage.sprite = _clicker.Sprite;
+            _button.image = buttonImage;
+        }
     }
 
     private void OnEnable()

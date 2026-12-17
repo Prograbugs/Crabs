@@ -16,5 +16,5 @@ public class PlayerInfo
     public static bool FastEnemy = false;
     public static bool SlowEnemy = false;
     public static bool DeathliestEnemy = false;
-    public static bool BigPointsdEnemy = false;
+    public static bool BigPointsEnemy = false;
 }

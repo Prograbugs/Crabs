@@ -18,10 +18,21 @@ public class SpawnManager : MonoBehaviour
     private float _mitadY;
     private PositionGeneration _enemySpawnPoint;
 
+    [Header("Enemies Quantities To Spawn")]
+    [SerializeField] private int _easyEnemiesQuantity = 10;
+    [SerializeField] private int _mediumEnemiesQuantity = 7;
+    [SerializeField] private int _hardEnemiesQuantity = 5;
+    [SerializeField] private int _healingEnemyQuantity = 1;
+    [SerializeField] private int _standingEnemiesQuantity = 3;
+    [SerializeField] private int _fastEnemiesQuantity = 2;
+    [SerializeField] private int _slowEnemiesQuantity = 6;
+    [SerializeField] private int _deathliestEnemyQuantity = 1;
+    [SerializeField] private int _bigPointsEnemiesQuantity = 1;
+
     [Header("Prefabs")]
     [SerializeField] private GameObject _easyEnemyPrefab;
     [SerializeField] private GameObject _mediumEnemyPrefab;
-    [SerializeField] private GameObject _difficultEnemyPrefab;
+    [SerializeField] private GameObject _hardEnemyPrefab;
 
     [Header("Canvas")]
     [SerializeField] private RectTransform _canvas;
@@ -57,23 +68,9 @@ public class SpawnManager : MonoBehaviour
         //    _enemies.Add(enemy);
         //}
 
-        if (PlayerInfo.EasyEnemy == true) { _enemiesToCreate.Add(_easyEnemyPrefab); }
-        if (PlayerInfo.MediumEnemy == true) { _enemiesToCreate.Add(_mediumEnemyPrefab); }
-        if (PlayerInfo.HardEnemy == true) { _enemiesToCreate.Add(_difficultEnemyPrefab); }
-
-        foreach (GameObject enemyToCreate in _enemiesToCreate)
-        {
-            Clicker clicker = GetComponent<Clicker>();
-            if(clicker != null)
-            {
-                for (int i = 0; i < clicker._clicker._quantityToSpawn; i++)
-                {
-                    GameObject enemy = Instantiate(enemyToCreate, _canvas);
-                    enemy.SetActive(false);
-                    _enemies.Add(enemy);
-                }
-            }
-        }
+        if (PlayerInfo.EasyEnemy == true) { InstantiateEnemy(_easyEnemyPrefab, _easyEnemiesQuantity); }
+        if (PlayerInfo.MediumEnemy == true) { InstantiateEnemy(_mediumEnemyPrefab, _mediumEnemiesQuantity); }
+        if (PlayerInfo.HardEnemy == true) { InstantiateEnemy(_hardEnemyPrefab, _hardEnemiesQuantity); }
 
         _mitadX = (_canvas.rect.width / 2) - _padding;
         _mitadY = (_canvas.rect.height / 2) - _padding;
@@ -111,6 +108,16 @@ public class SpawnManager : MonoBehaviour
         for (int i = 0; i < _enemies.Count; i ++)
         {
             if (_enemies[i].activeInHierarchy) { _enemies[i].SetActive(false); }
+        }
+    }
+
+    private void InstantiateEnemy(GameObject prefab, int quantityToSpawn)
+    {
+        for (int i = 0; i < quantityToSpawn; i++)
+        {
+            GameObject enemy = Instantiate(prefab, _canvas);
+            enemy.SetActive(false);
+            _enemies.Add(enemy);
         }
     }
 }
