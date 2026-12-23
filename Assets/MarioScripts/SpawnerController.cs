@@ -6,6 +6,8 @@ public class SpawnerController : MonoBehaviour
     [SerializeField] private float _timeToWait;
     private void Update()
     {
+        if (SpawnManager.Instance == null) return;
+
         _timer += Time.deltaTime;
         if(_timer >= _timeToWait)
         {
