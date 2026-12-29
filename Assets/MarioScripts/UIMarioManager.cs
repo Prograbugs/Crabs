@@ -2,35 +2,47 @@ using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UIMarioManager : MonoBehaviour
 {
     [Header("Texts")]
     [SerializeField] private TextMeshProUGUI _pointsText;
-    [SerializeField] private TextMeshProUGUI _lifeText;
+    [SerializeField] private TextMeshProUGUI _healthText;
+
+    [Header("Buttons")]
+    [SerializeField] private Button _pauseButton;
 
     [Header("References")]
-    private int _maxLife;
+    private int _maxHealth;
 
     [Header("Counters")]
-    private int _life;
+    private int _health;
     private int _points;
 
     private void Awake()
     {
         _points = 0;
-        _maxLife = GameManager.Instance.MaxHealth;
-        _life = _maxLife;
+        _maxHealth = GameManager.Instance.MaxHealth;
+        _health = _maxHealth;
+
+        _pointsText.text = "Points: 0";
+        _healthText.text = "Health: " + _health.ToString() + "/" + _maxHealth.ToString();
     }
 
     private void OnEnable()
     {
+        _pauseButton.onClick.AddListener(PauseGame);
+
         EventsBus.OnGetPoints += ChangePoints;
+        EventsBus.OnReceiveDamage += ChangeHealth;
     }
 
     private void OnDisable()
     {
+        _pauseButton.onClick.RemoveListener(PauseGame);
         EventsBus.OnGetPoints -= ChangePoints;
+        EventsBus.OnReceiveDamage -= ChangeHealth;
     }
 
     private void ChangePoints(int points)
@@ -39,10 +51,15 @@ public class UIMarioManager : MonoBehaviour
         _pointsText.text = "Points: " + _points.ToString();
     }
 
-    private void ChangeLife(int damage)
+    private void ChangeHealth(int damage)
     {
-        _life -= damage;
-        _life = Mathf.Clamp(_life, 0, _maxLife);
-        _lifeText.text = "Life: " + _life.ToString() + "/" + _maxLife.ToString();
+        _health -= damage;
+        _health = Mathf.Clamp(_health, 0, _maxHealth);
+        _healthText.text = "Health: " + _health.ToString() + "/" + _maxHealth.ToString();
+    }
+
+    private void PauseGame()
+    {
+        EventsBus.GamePause();
     }
 }

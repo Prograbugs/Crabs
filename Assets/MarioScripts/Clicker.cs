@@ -58,7 +58,7 @@ public abstract class Clicker : MonoBehaviour
 
     private void NotClicked()
     {
-        GameManager.Instance.ReduceHealth(_clicker.LifeReduction);
+        EventsBus.ReduceLife(_clicker.LifeReduction);
         EventsBus.ClickerGoesInactive();
         this.gameObject.SetActive(false);
     }
