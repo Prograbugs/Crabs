@@ -33,13 +33,19 @@ public class SpawnManager : MonoBehaviour
     [SerializeField] private GameObject _easyEnemyPrefab;
     [SerializeField] private GameObject _mediumEnemyPrefab;
     [SerializeField] private GameObject _hardEnemyPrefab;
+    [SerializeField] private GameObject _healingEnemyPrefab;
+    [SerializeField] private GameObject _standingEnemyPrefab;
+    [SerializeField] private GameObject _fastEnemyPrefab;
+    [SerializeField] private GameObject __slowEnemyPrefab;
+    [SerializeField] private GameObject _deathliestEnemyPrefab;
+    [SerializeField] private GameObject _bigPointsEnemyPrefab;
 
     [Header("Canvas")]
     [SerializeField] private RectTransform _canvas;
 
     [Header("Lists")]
     private List<GameObject> _enemies = new List<GameObject>();
-    private List<GameObject> _enemiesToCreate = new List<GameObject>();
+    private List<GameObject> _activeEnemies = new List<GameObject>();
 
     [Header("References")]
     private bool _isPlayerAlive = true;
@@ -48,25 +54,6 @@ public class SpawnManager : MonoBehaviour
     {
         if (Instance == null) { Instance = this; }
         else { Destroy(gameObject); }
-
-        //for (int i = 0; i < _easyEnemiesQuantity; i++)
-        //{
-        //    GameObject enemy = Instantiate(_easyEnemyPrefab, _canvas);
-        //    enemy.SetActive(false);
-        //    _enemies.Add(enemy);
-        //}
-        //for (int i = 0; i < _mediumEnemiesQuantity; i++)
-        //{
-        //    GameObject enemy = Instantiate(_mediumEnemyPrefab, _canvas);
-        //    enemy.SetActive(false);
-        //    _enemies.Add(enemy);
-        //}
-        //for (int i = 0; i < _difficultEnemiesQuantity; i++)
-        //{
-        //    GameObject enemy = Instantiate(_difficultEnemyPrefab, _canvas);
-        //    enemy.SetActive(false);
-        //    _enemies.Add(enemy);
-        //}
 
         if (PlayerInfo.EasyEnemy == true) { InstantiateEnemy(_easyEnemyPrefab, _easyEnemiesQuantity); }
         if (PlayerInfo.MediumEnemy == true) { InstantiateEnemy(_mediumEnemyPrefab, _mediumEnemiesQuantity); }
@@ -81,11 +68,13 @@ public class SpawnManager : MonoBehaviour
     private void OnEnable()
     {
         EventsBus.OnPlayerDeath += PlayerDeath;
+        EventsBus.OnGamePause += GamePause;
     }
 
     private void OnDisable()
     {
         EventsBus.OnPlayerDeath -= PlayerDeath;
+        EventsBus.OnGamePause -= GamePause;
     }
 
     public void SpawnEnemy()
@@ -119,5 +108,22 @@ public class SpawnManager : MonoBehaviour
             enemy.SetActive(false);
             _enemies.Add(enemy);
         }
+    }
+
+    private void GamePause()
+    {
+        for (int i = 0; i < _enemies.Count(); i++)
+        {
+            if (_enemies[i].activeInHierarchy)
+            {
+                _activeEnemies.Add(_enemies[i]);
+                _enemies[i].SetActive(false);
+            }
+        }
+    }
+
+    private void GameContinue()
+    {
+
     }
 }

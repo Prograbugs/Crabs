@@ -9,7 +9,6 @@ public abstract class Clicker : MonoBehaviour
     [SerializeField] private Button _button;
 
     [Header("References")]
-    public int QuantityToSpawn {  get; private set; }
     [SerializeField] private float _padding = 0;
     private RectTransform _canvasParent;
 
